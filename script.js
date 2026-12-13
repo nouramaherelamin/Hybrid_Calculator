@@ -11,8 +11,9 @@ function debounce(fn, wait = 120) {
     };
 }
 
-/** Clamp utility */
-const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
+const { isOp, sanitizeForParse, formatNumber, factorial } = CalculatorEngine;
+const { convert, UNIT_DATA } = UnitConverter;
+const safeCompute = input => CalculatorEngine.safeCompute(input, angleMode);
 
 /* ---------- DOM Refs ---------- */
 const exprEl = document.getElementById('expression');
@@ -89,14 +90,6 @@ function refreshDisplay() {
 
 /* ---------- Input Sanitation ---------- */
 
-/** Whether a char is a binary operator */
-const isOp = c => ['+', '-', '*', '/', '%', '^'].includes(c);
-
-/** Replace display-friendly symbols with parsable ones */
-function sanitizeForParse(s) {
-    return s.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
-}
-
 /** Pretty-print for display (convert * and / to × ÷, normalize minus, prettify functions) */
 function prettifyForDisplay(s) {
     return s
@@ -137,183 +130,6 @@ function canAppend(char) {
     return true;
 }
 
-/* ---------- Parser (Tokenizer + Shunting-Yard + RPN Eval) ---------- */
-
-/** Tokenize numeric literals, operators, parentheses, and function names. Support unary minus. */
-function tokenize(input) {
-    const s = sanitizeForParse(input).replace(/\s+/g, '');
-    const tokens = [];
-    let i = 0;
-
-    while (i < s.length) {
-        const ch = s[i];
-
-        if (/\d|\./.test(ch) || (ch === '-' && (i === 0 || isOp(s[i - 1]) || s[i - 1] === '('))) {
-            let numStr = '';
-            if (ch === '-') {
-                numStr += '-';
-                i++;
-            }
-            let hasDot = false;
-            while (i < s.length && (/\d/.test(s[i]) || (!hasDot && s[i] === '.'))) {
-                if (s[i] === '.') hasDot = true;
-                numStr += s[i];
-                i++;
-            }
-            if (numStr === '-' || numStr === '.' || numStr === '-.') {
-                throw new Error('Invalid number');
-            }
-            tokens.push({ type: 'num', value: parseFloat(numStr) });
-            continue;
-        }
-
-        if (isOp(ch)) {
-            tokens.push({ type: 'op', value: ch });
-            i++;
-            continue;
-        }
-
-        if (ch === '(' || ch === ')') {
-            tokens.push({ type: 'paren', value: ch });
-            i++;
-            continue;
-        }
-
-        if (/[a-zA-Z]/.test(ch)) {
-            let name = '';
-            while (i < s.length && /[a-zA-Z]/.test(s[i])) {
-                name += s[i];
-                i++;
-            }
-            tokens.push({ type: 'func', value: name });
-            continue;
-        }
-
-        throw new Error('Invalid character');
-    }
-    return tokens;
-}
-
-/** Convert infix tokens to RPN using shunting-yard algorithm */
-function toRPN(tokens) {
-    const output = [];
-    const stack = [];
-
-    const prec = { '+': 1, '-': 1, '*': 2, '/': 2, '%': 2, '^': 4 };
-    const leftAssoc = { '+': true, '-': true, '*': true, '/': true, '%': true, '^': false };
-
-    for (const t of tokens) {
-        if (t.type === 'num') {
-            output.push(t);
-        } else if (t.type === 'func') {
-            stack.push(t);
-        } else if (t.type === 'op') {
-            while (stack.length) {
-                const top = stack[stack.length - 1];
-                if (top.type === 'func') {
-                    output.push(stack.pop());
-                    continue;
-                }
-                if (top.type === 'op' &&
-                    ((leftAssoc[t.value] && prec[t.value] <= prec[top.value]) ||
-                        (!leftAssoc[t.value] && prec[t.value] < prec[top.value]))) {
-                    output.push(stack.pop());
-                } else break;
-            }
-            stack.push(t);
-        } else if (t.type === 'paren' && t.value === '(') {
-            stack.push(t);
-        } else if (t.type === 'paren' && t.value === ')') {
-            let foundLeft = false;
-            while (stack.length) {
-                const x = stack.pop();
-                if (x.type === 'paren' && x.value === '(') {
-                    foundLeft = true;
-                    break;
-                }
-                output.push(x);
-            }
-            if (!foundLeft) throw new Error('Mismatched parentheses');
-            if (stack.length && stack[stack.length - 1].type === 'func') {
-                output.push(stack.pop());
-            }
-        }
-    }
-
-    while (stack.length) {
-        const x = stack.pop();
-        if (x.type === 'paren') throw new Error('Mismatched parentheses');
-        output.push(x);
-    }
-    return output;
-}
-
-function toRad(v) {
-    return angleMode === 'deg' ? (v * Math.PI) / 180 : v;
-}
-
-/** Evaluate RPN stack safely */
-function evalRPN(rpn) {
-    const st = [];
-    for (const t of rpn) {
-        if (t.type === 'num') {
-            st.push(t.value);
-        } else if (t.type === 'func') {
-            const a = st.pop();
-            if (a === undefined) throw new Error('Invalid expression');
-            let res;
-            switch (t.value) {
-                case 'sin': res = Math.sin(toRad(a)); break;
-                case 'cos': res = Math.cos(toRad(a)); break;
-                case 'tan': res = Math.tan(toRad(a)); break;
-                case 'log': res = Math.log10(a); break;
-                case 'ln': res = Math.log(a); break;
-                case 'sqrt':
-                    if (a < 0) throw new Error('Invalid input');
-                    res = Math.sqrt(a);
-                    break;
-                default: throw new Error('Unknown function');
-            }
-            st.push(res);
-        } else if (t.type === 'op') {
-            const b = st.pop();
-            const a = st.pop();
-            if (a === undefined || b === undefined) throw new Error('Invalid expression');
-
-            let res;
-            switch (t.value) {
-                case '+': res = a + b; break;
-                case '-': res = a - b; break;
-                case '*': res = a * b; break;
-                case '/':
-                    if (b === 0) throw new Error('Division by zero');
-                    res = a / b;
-                    break;
-                case '%': res = a % b; break;
-                case '^': res = Math.pow(a, b); break;
-                default: throw new Error('Unknown operator');
-            }
-            st.push(res);
-        }
-    }
-    if (st.length !== 1) throw new Error('Invalid expression');
-    const out = st[0];
-    return Object.is(out, -0) ? 0 : out;
-}
-
-/** Try to compute expression; returns { ok, value|message } */
-function safeCompute(input) {
-    try {
-        const tokens = tokenize(input);
-        const rpn = toRPN(tokens);
-        const value = evalRPN(rpn);
-        if (!Number.isFinite(value)) throw new Error('Invalid result');
-        return { ok: true, value };
-    } catch (e) {
-        return { ok: false, message: e.message || 'Invalid expression' };
-    }
-}
-
 /* ---------- Real-time evaluation (debounced) ---------- */
 const liveEvaluate = debounce(() => {
     const sanitized = sanitizeForParse(expr);
@@ -331,14 +147,6 @@ const liveEvaluate = debounce(() => {
         setResultDisplay('—');
     }
 }, 140);
-
-/** Format number with max precision while avoiding trailing zeros */
-function formatNumber(n, precision = 12) {
-    const str = Math.abs(n) > 1e12 || (Math.abs(n) < 1e-6 && n !== 0)
-        ? n.toExponential(6)
-        : n.toFixed(precision);
-    return str.replace(/\.?0+($|e)/, '$1');
-}
 
 /* ---------- Function / constant / instant-op insertion ---------- */
 
@@ -362,16 +170,8 @@ function insertConstant(valueStr) {
     refreshDisplay();
 }
 
-function factorial(n) {
-    if (n < 0 || !Number.isInteger(n)) throw new Error('Invalid input');
-    if (n > 170) throw new Error('Too large');
-    let r = 1;
-    for (let i = 2; i <= n; i++) r *= i;
-    return r;
-}
-
 function applyInstant(type) {
-    const res = safeCompute(sanitizeForParse(expr));
+    const res = safeCompute(expr);
     if (!res.ok) {
         setResultDisplay('Error');
         return;
@@ -409,7 +209,7 @@ function updateMemoryIndicator() {
 }
 
 function handleMemory(action) {
-    const res = safeCompute(sanitizeForParse(expr));
+    const res = safeCompute(expr);
     switch (action) {
         case 'mc':
             memoryValue = 0;
@@ -590,16 +390,6 @@ if (modeTabs) {
 
 /* ---------- Unit Converter ---------- */
 
-const UNIT_DATA = {
-    length: {
-        m: 1, km: 1000, cm: 0.01, mm: 0.001,
-        mile: 1609.344, yard: 0.9144, foot: 0.3048, inch: 0.0254
-    },
-    weight: {
-        kg: 1, g: 0.001, mg: 0.000001, lb: 0.45359237, oz: 0.0283495231
-    }
-};
-
 const UNIT_LABELS = {
     m: 'Meters', km: 'Kilometers', cm: 'Centimeters', mm: 'Millimeters',
     mile: 'Miles', yard: 'Yards', foot: 'Feet', inch: 'Inches',
@@ -619,17 +409,6 @@ function populateUnitSelects(category) {
     convTo.value = keys[1] || keys[0];
 }
 
-function convertTemp(from, to, v) {
-    let c;
-    if (from === 'c') c = v;
-    else if (from === 'f') c = (v - 32) * 5 / 9;
-    else c = v - 273.15;
-
-    if (to === 'c') return c;
-    if (to === 'f') return c * 9 / 5 + 32;
-    return c + 273.15;
-}
-
 function runConversion() {
     if (!convCategory || !convInput || !convOutput) return;
     const category = convCategory.value;
@@ -637,19 +416,13 @@ function runConversion() {
     const to = convTo.value;
     const value = parseFloat(convInput.value);
 
-    if (Number.isNaN(value)) {
+    if (!Number.isFinite(value)) {
         convOutput.textContent = '—';
         return;
     }
 
-    let out;
-    if (category === 'temperature') {
-        out = convertTemp(from, to, value);
-    } else {
-        const data = UNIT_DATA[category];
-        out = (value * data[from]) / data[to];
-    }
-    convOutput.textContent = formatNumber(out, 8);
+    const out = convert(category, from, to, value);
+    convOutput.textContent = Number.isFinite(out) ? formatNumber(out, 8) : '-';
 }
 
 if (convCategory) {
@@ -682,7 +455,9 @@ function handleParentheses() {
     const closeCount = (s.match(/\)/g) || []).length;
     const isLastCharNumOrParen = /[0-9.)]/.test(last);
 
-    if (openCount > closeCount && !isOp(last) && last !== '(') {
+    if (s === '0') {
+        expr = '(';
+    } else if (openCount > closeCount && !isOp(last) && last !== '(') {
         // Condition to add a closing parenthesis
         expr += ')';
     } else if (isLastCharNumOrParen) {
@@ -690,7 +465,7 @@ function handleParentheses() {
         expr += '*(';
     } else {
         // Default condition to add an opening parenthesis
-        expr = (expr === '0') ? '(' : expr + '(';
+        expr += '(';
     }
 
     refreshDisplay();
@@ -740,7 +515,7 @@ function handleButtonClick(btn) {
         refreshDisplay();
     } else if (action === 'equals') {
         const exprBefore = prettifyForDisplay(expr);
-        const res = safeCompute(sanitizeForParse(expr));
+        const res = safeCompute(expr);
         if (res.ok) {
             const out = formatNumber(res.value);
             setResultDisplay(out);
@@ -781,6 +556,9 @@ document.querySelectorAll('.keys button').forEach(btn => {
 });
 
 window.addEventListener('keydown', (e) => {
+    // Preserve native editing in the converter.
+    if (e.target?.matches?.('input, select, textarea, [contenteditable]') ||
+        converterPanel?.style.display === 'flex') return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
 
     const key = e.key;

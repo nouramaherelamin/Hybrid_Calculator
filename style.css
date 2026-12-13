@@ -399,6 +399,7 @@ body {
 }
 
 #expression {
+    padding-inline: 28px;
     color: var(--text-color);
     opacity: 0.8;
     font-size: 16px;
@@ -439,8 +440,10 @@ body {
     width: 100%;
 }
 
+.keys.mem-row .btn { min-width: 0; }
+
 .keys.mem-row {
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 10px;
 }
 
