@@ -1,6 +1,8 @@
 # Hybrid Calculator
 
-This project is a modern, feature-rich, and visually appealing calculator built using **HTML5**, **CSS3**, and **JavaScript**. It's designed to be a showcase of robust front-end development, combining clean code with an exceptional user experience.
+A browser-based calculator with standard and scientific modes, unit conversion, keyboard controls, and a persistent calculation history. Built with HTML, CSS, and JavaScript.
+
+[Try the calculator](https://nouramaherelamin-hybrid-calculator.vercel.app/)
 
 ---
 
@@ -33,12 +35,12 @@ This project is a modern, feature-rich, and visually appealing calculator built 
 
 ## Project Structure
 ```
-hybrid-calculator/
+Hybrid_Calculator/
 ├── index.html          # Main HTML file for the calculator
 ├── style.css           # All CSS for styling and theming
 ├── script.js           # The JavaScript logic for functionality
 ├── README.md           # This file
-└── ...
+└── hybrid-calculator-icon.svg
 ```
 
 ---
@@ -46,8 +48,8 @@ hybrid-calculator/
 ## How to Run
 
 1.  Clone the repository:
-    `git clone <repository-url>`
-2.  Open the `index.html` file in your preferred web browser.
+    `git clone https://github.com/nouramaherelamin/Hybrid_Calculator.git`
+2.  Open `Hybrid_Calculator/index.html` in your preferred web browser.
 
 No server or additional setup is required. The project runs completely on the client side.
 
@@ -61,8 +63,8 @@ This project was developed by **Noura Maher**.
 
 For questions or suggestions, please open an issue or contact:
 Noura Maher Elamin
-[LinkedIn](https://www.linkedin.com/in/nouramaher/)
-[GitHub](https://github.com/NouraMaher)
+[LinkedIn](https://www.linkedin.com/in/nouramaherelamin/)
+[GitHub](https://github.com/nouramaherelamin)
 
 ---
 
