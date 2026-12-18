@@ -11,7 +11,7 @@
 [![JavaScript](https://img.shields.io/badge/JavaScript-ES6+-F7DF1E?style=for-the-badge&logo=javascript&logoColor=111111)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
 [![Node.js Tests](https://img.shields.io/badge/Node.js-Test%20Runner-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org/api/test.html)
 
-[Live Demo](https://nouramaherelamin-hybrid-calculator.vercel.app/) · [Architecture Guide](ARCHITECTURE.md) · [Automated Tests](tests/calculator.test.cjs)
+[Live Demo](https://nouramaherelamin-hybrid-calculator.vercel.app/) · [Architecture Guide](docs/ARCHITECTURE.md) · [Automated Tests](tests/calculator.test.cjs)
 
 </div>
 
@@ -22,6 +22,7 @@
 - [Project Overview](#project-overview)
 - [Problem Statement & Objectives](#problem-statement--objectives)
 - [Key Features](#key-features)
+- [Application Screenshots](#application-screenshots)
 - [Technology Stack](#technology-stack)
 - [System Architecture](#system-architecture)
 - [How the System Works](#how-the-system-works)
@@ -72,6 +73,39 @@ Hybrid Calculator was engineered around four core objectives:
 
 ---
 
+## Application Screenshots
+
+All screenshots below were captured from the live running application in Chrome.
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/standard-mode.png" alt="Standard Mode showing live preview of (2+3)×4 = 20" width="100%" />
+      <br />
+      <sub><strong>Standard Mode</strong> — Live debounced preview, smart parentheses, and memory controls.</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/scientific-mode.png" alt="Scientific Mode showing 2×sin(30)+5^2 = 26 in DEG mode" width="100%" />
+      <br />
+      <sub><strong>Scientific Mode</strong> — Trigonometric functions (DEG/RAD), powers, logs, roots, and constants.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/unit-converter.png" alt="Unit Converter converting 500 Meters to 0.5 Kilometers" width="100%" />
+      <br />
+      <sub><strong>Unit Converter</strong> — Real-time length, weight, and temperature conversion with one-click swap.</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/history-drawer.png" alt="History drawer open alongside emerald dark theme" width="100%" />
+      <br />
+      <sub><strong>History Drawer &amp; Themes</strong> — Persisted calculation history (click to reuse) on an alternate theme.</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
 ## Technology Stack
 
 | Technology | Role in Project |
@@ -80,7 +114,7 @@ Hybrid Calculator was engineered around four core objectives:
 | **CSS3** | Custom properties (`:root` and 20 theme classes), CSS Grid and Flexbox layouts, glassmorphism (`backdrop-filter`), animated gradient backgrounds, `:focus-visible` outlines, and responsive media queries. |
 | **Vanilla JavaScript (ES6+)** | Custom expression engine, unit conversion module, DOM controller, event delegation, debounced evaluation, and dual browser-global / CommonJS module exports. |
 | **Browser Web APIs** | `localStorage` (persisting theme, sound, angle mode, active mode, memory, and history), **Web Audio API** (synthesized click audio), and **Clipboard API** (with `document.execCommand` fallback). |
-| **Font Awesome 6.5.1 & Boxicons 2.1.4** | External icon stylesheets loaded via CDN for UI action icons and footer links. |
+| **Font Awesome 6.5.1** | External icon stylesheet loaded via CDN for UI action icons and footer links. |
 | **Node.js Test Runner (`node:test`)** | Built-in zero-dependency testing (`node:test`, `node:assert/strict`, `node:vm`) for unit and simulated-DOM integration tests (Node.js 20+). |
 
 ---
@@ -101,7 +135,7 @@ flowchart TD
     Controller <-->|"Preferences, Memory & History"| Storage["Browser localStorage"]
 ```
 
-For detailed module contracts, precision notes, and change guidelines, see [ARCHITECTURE.md](ARCHITECTURE.md).
+For detailed module contracts, design decisions, precision notes, and verification guidelines, see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ---
 
@@ -153,7 +187,7 @@ This project was designed, implemented, and documented end-to-end by **Noura Mah
 - **Unit Conversion Engine (`src/core/units.js`)**: Designed the base-unit factor tables and offset-aware temperature conversion logic with strict input/unit validation.
 - **Application Controller & State Management (`src/scripts/script.js`)**: Built the interactive controller managing Standard, Scientific, and Converter modes, smart parentheses insertion, debounced live previews, memory registers, persisted history, keyboard shortcut routing with converter input isolation, Web Audio click synthesis, and clipboard integration.
 - **Responsive Multi-Theme Interface (`index.html`, `src/styles/style.css`, `assets/hybrid-calculator-icon.svg`)**: Authored semantic, ARIA-labeled markup, 20 CSS-variable themes with glassmorphism styling, responsive breakpoints, and a custom SVG application icon.
-- **Automated Testing & Architecture Documentation (`tests/calculator.test.cjs`, `ARCHITECTURE.md`)**: Wrote 16 automated unit and simulated-DOM startup/integration tests using Node.js's built-in test runner and documented module contracts and verification procedures.
+- **Automated Testing & Architecture Documentation (`tests/calculator.test.cjs`, `docs/ARCHITECTURE.md`)**: Wrote 16 automated unit and simulated-DOM startup/integration tests using Node.js's built-in test runner and documented module contracts, design decisions, and verification procedures.
 
 ---
 
@@ -161,11 +195,18 @@ This project was designed, implemented, and documented end-to-end by **Noura Mah
 
 ```text
 Hybrid_Calculator/
+├── .gitignore                           # Ignored OS, IDE, log, and local environment files
 ├── index.html                           # Application entry point, semantic markup & script order
-├── README.md                            # Project overview, documentation & setup guide
-├── ARCHITECTURE.md                      # Module contracts, data flow & verification guide
+├── README.md                            # Project overview, visual showcase & setup guide
 ├── assets/
 │   └── hybrid-calculator-icon.svg       # Custom SVG application icon & favicon
+├── docs/
+│   ├── ARCHITECTURE.md                  # Module contracts, data flow & verification guide
+│   └── screenshots/
+│       ├── standard-mode.png            # Standard mode with live preview & memory controls
+│       ├── scientific-mode.png          # Scientific mode with trig, logs, powers & constants
+│       ├── unit-converter.png           # Unit converter mode (Length, Weight, Temperature)
+│       └── history-drawer.png           # Slide-out calculation history on alternate theme
 ├── src/
 │   ├── core/
 │   │   ├── engine.js                    # Pure expression parser, evaluator, formatter & factorial
@@ -258,11 +299,13 @@ To verify live browser rendering, audio, and clipboard behavior:
 ### Current Scope & Limitations
 - **Floating-Point Precision**: Calculations use standard IEEE 754 JavaScript `Number` values; display rounding may affect chained calculations. This is a client-side educational and portfolio application, not intended for regulated financial or engineering calculations.
 - **Local Storage Only**: Preferences, memory, and history are stored locally in the browser and cleared if site data is removed.
-- **External Icon Assets**: Icons rely on CDN stylesheets (Font Awesome / Boxicons), so icon glyphs require network access on first load.
+- **External Icon Assets**: Icons rely on the Font Awesome 6.5.1 CDN stylesheet, so icon glyphs require network access on first load.
+- **Theme Duplication Note**: In `src/styles/style.css`, themes `theme9`–`theme12` currently reuse the color palettes of `theme1`–`theme4` without custom `--shadow`/`--glow` overrides.
 - **Automated Test Scope**: Node.js tests validate logic and controller state via a simulated DOM but do not test CSS rendering, Web Audio playback, or browser clipboard permissions.
 
 ### Planned Improvements
 - Automated browser smoke tests in CI.
+- Distinct palettes for `theme9`–`theme12`.
 - Searchable calculation history with formatted timestamps.
 - Additional unit conversion categories (e.g., volume, area, speed, time).
 - User-configurable decimal precision settings.
@@ -270,9 +313,13 @@ To verify live browser rendering, audio, and clipboard behavior:
 ---
 
 ## Author & Contact
+
 <div align="center">
-  
+
 **Noura Maher Elamin**
 
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-Profile-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/nouramaherelamin/)
+
 [![GitHub](https://img.shields.io/badge/GitHub-Profile-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/nouramaherelamin)
+
+</div>
