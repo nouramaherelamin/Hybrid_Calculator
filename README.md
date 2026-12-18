@@ -270,13 +270,9 @@ To verify live browser rendering, audio, and clipboard behavior:
 ---
 
 ## Author & Contact
-
 <div align="center">
-
+  
 **Noura Maher Elamin**
 
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-Profile-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/nouramaherelamin/)
-
 [![GitHub](https://img.shields.io/badge/GitHub-Profile-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/nouramaherelamin)
-
-</div>
