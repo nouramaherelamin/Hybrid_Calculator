@@ -4,11 +4,11 @@ The calculator runs in a browser. Three deferred scripts load in document order.
 
 ```mermaid
 flowchart TD
-    Input["Keypad and keyboard"] --> UI["script.js · state and events"]
+    Input["Keypad and keyboard"] --> UI["src/scripts/script.js · state and events"]
     Select["Converter controls"] --> UI
-    UI -->|Expression and angle mode| Math["engine.js · expression evaluation"]
+    UI -->|Expression and angle mode| Math["src/core/engine.js · expression evaluation"]
     Math -->|Value or error| UI
-    UI -->|Category, units and value| Units["units.js · conversion"]
+    UI -->|Category, units and value| Units["src/core/units.js · conversion"]
     Units -->|Numeric result| UI
     UI --> Screen["Display and history panel"]
     UI <-->|Preferences, memory and history| Storage["Browser localStorage"]
@@ -19,10 +19,12 @@ flowchart TD
 | File | Responsibility | Example change |
 | --- | --- | --- |
 | `index.html` | Controls, accessible names and script order | Add a scientific key with a matching data attribute. |
-| `style.css` | Layout, responsive behavior and theme colors | Adjust the keypad at narrow widths. |
-| `engine.js` | Tokenization, operator precedence, evaluation, factorial and formatting | Implement a function and test its domain. |
-| `units.js` | Scale factors and temperature offsets | Add a factor and a corresponding display label in the controller. |
-| `script.js` | UI state, events, browser APIs and rendering | Change when results enter history. |
+| `src/styles/style.css` | Layout, responsive behavior and theme colors | Adjust the keypad at narrow widths. |
+| `src/core/engine.js` | Tokenization, operator precedence, evaluation, factorial and formatting | Implement a function and test its domain. |
+| `src/core/units.js` | Scale factors and temperature offsets | Add a factor and a corresponding display label in the controller. |
+| `src/scripts/script.js` | UI state, events, browser APIs and rendering | Change when results enter history. |
+| `assets/hybrid-calculator-icon.svg` | Application vector icon | Update favicon or branding artwork. |
+| `tests/calculator.test.cjs` | Automated engine, converter and controller tests | Add test cases for new math functions or UI flows. |
 
 ## From a keystroke to a result
 
@@ -40,6 +42,6 @@ flowchart TD
 
 ## Verification
 
-Run `node --test calculator.test.cjs` from the repository root. Tests load the math modules directly and exercise the controller using a small simulated DOM. They do not validate browser rendering, clipboard permissions or audio.
+Run `node --test tests/calculator.test.cjs` from the repository root. Tests load the math modules directly and exercise the controller using a small simulated DOM. They do not validate browser rendering, clipboard permissions or audio.
 
 For a browser smoke test, open `index.html`, enter `(2+3)*4`, check that the result is 20, then enter 500 in the converter with meters and kilometers selected. Confirm 0.5, swap the units and check 500000.

@@ -3,8 +3,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
-const { safeCompute, factorial, formatNumber } = require('./engine.js');
-const { convert } = require('./units.js');
+const { safeCompute, factorial, formatNumber } = require('../src/core/engine.js');
+const { convert } = require('../src/core/units.js');
 
 function near(actual, expected) {
     assert.ok(Math.abs(actual - expected) < 1e-10, actual + ' != ' + expected);
@@ -46,7 +46,7 @@ test('temperature offsets', () => {
 
 // Load the actual scripts in HTML order with a minimal DOM and memory-only storage.
 test('page startup, parentheses, history, memory and converter keyboard handling', () => {
-    const read = name => fs.readFileSync(path.join(__dirname, name), 'utf8');
+    const read = name => fs.readFileSync(path.join(__dirname, '..', name), 'utf8');
     const html = read('index.html');
     const handlers = {};
     const store = new Map();
